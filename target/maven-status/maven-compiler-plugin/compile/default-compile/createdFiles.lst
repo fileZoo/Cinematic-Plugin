@@ -1,0 +1,10 @@
+fr\westwood\commands\CinematicCommand.class
+fr\westwood\listeners\ItemsInteract.class
+fr\westwood\utils\PlayerSnapshot.class
+fr\westwood\listeners\PlayerListener.class
+fr\westwood\managers\PluginManager.class
+fr\westwood\utils\Utils.class
+fr\westwood\utils\CinematicItems.class
+fr\westwood\CinematicPlugin.class
+fr\westwood\managers\CinematicSession.class
+fr\westwood\utils\JsonUtils.class

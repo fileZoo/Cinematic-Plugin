@@ -1,0 +1,10 @@
+main: fr.westwood.CinematicPlugin
+version: 1.0.0-SNAPSHOT
+name: CinematicPlugin
+author: FileWestwood
+api-version: 1.13
+depend: [WorldGuard, WorldEdit]
+
+commands:
+  cinematic:
+    description: Passer en mode cinematic

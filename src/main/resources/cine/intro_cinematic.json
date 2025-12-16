@@ -1,0 +1,26 @@
+{
+    "keyframes": [
+            {
+            "location": {
+                "world": "world",
+                "x": 100.5,
+                "y": 65.0,
+                "z": -200.5,
+                "yaw": 90.0,
+                "pitch": 0.0
+            },
+            "duration": 100
+            },
+            {
+            "location": {
+                "world": "world",
+                "x": 150.5,
+                "y": 70.0,
+                "z": -250.5,
+                "yaw": 180.0,
+                "pitch": -10.0
+            },
+            "duration": 150
+        }
+    ]
+}

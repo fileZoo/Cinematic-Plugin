@@ -1,0 +1,19 @@
+{
+    "cinematics": [
+        {
+            "name": "Intro Cinematic",
+            "category": "Introduction",
+            "description": "A cinematic introduction to the server.",
+            "path": "intro_cinematic.json",
+            "player_list" : []
+        },
+        {
+            "name": "Market Tour",
+            "category": "Exploration",
+            "region": "shop",
+            "description": "A tour through the bustling market area.",
+            "path": "market_tour.json",
+            "player_list" : [] 
+        }
+    ]
+}
