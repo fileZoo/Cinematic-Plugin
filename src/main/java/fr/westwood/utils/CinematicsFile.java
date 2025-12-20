@@ -13,7 +13,8 @@ public final class CinematicsFile {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    private CinematicsFile() {}
+    private CinematicsFile() {
+    }
 
     public static File file() {
         return new File(CinematicPlugin.instance.getDataFolder(), "cinematics.json");
@@ -38,27 +39,34 @@ public final class CinematicsFile {
     }
 
     public static boolean isInPlayerList(JsonObject entry, UUID uuid) {
-        if (entry == null || uuid == null) return false;
-        if (!entry.has("player_list") || !entry.get("player_list").isJsonArray()) return false;
+        if (entry == null || uuid == null)
+            return false;
+        if (!entry.has("player_list") || !entry.get("player_list").isJsonArray())
+            return false;
 
         String id = uuid.toString();
         for (JsonElement e : entry.getAsJsonArray("player_list")) {
-            if (e != null && e.isJsonPrimitive() && id.equalsIgnoreCase(e.getAsString())) return true;
+            if (e != null && e.isJsonPrimitive() && id.equalsIgnoreCase(e.getAsString()))
+                return true;
         }
         return false;
     }
 
     public static boolean addToPlayerListByIndex(int index, UUID uuid) {
-        if (uuid == null) return false;
+        if (uuid == null)
+            return false;
 
         JsonObject root = loadRoot();
-        if (!root.has("cinematics") || !root.get("cinematics").isJsonArray()) return false;
+        if (!root.has("cinematics") || !root.get("cinematics").isJsonArray())
+            return false;
 
         JsonArray arr = root.getAsJsonArray("cinematics");
-        if (index < 0 || index >= arr.size()) return false;
+        if (index < 0 || index >= arr.size())
+            return false;
 
         JsonObject obj = arr.get(index).getAsJsonObject();
-        if (obj == null) return false;
+        if (obj == null)
+            return false;
 
         JsonArray list;
         if (obj.has("player_list") && obj.get("player_list").isJsonArray()) {
@@ -79,4 +87,29 @@ public final class CinematicsFile {
         saveRoot(root);
         return true;
     }
+
+    public static String getString(JsonObject obj, String key) {
+        if (obj == null || key == null)
+            return null;
+        if (!obj.has(key))
+            return null;
+        JsonElement el = obj.get(key);
+        if (el == null || !el.isJsonPrimitive())
+            return null;
+        return el.getAsString();
+    }
+
+    public static JsonObject entryByIndex(int index) {
+        JsonObject root = loadRoot();
+        if (!root.has("cinematics") || !root.get("cinematics").isJsonArray())
+            return null;
+
+        JsonArray arr = root.getAsJsonArray("cinematics");
+        if (index < 0 || index >= arr.size())
+            return null;
+
+        JsonElement el = arr.get(index);
+        return el != null && el.isJsonObject() ? el.getAsJsonObject() : null;
+    }
+
 }

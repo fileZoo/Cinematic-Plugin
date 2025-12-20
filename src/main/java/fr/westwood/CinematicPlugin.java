@@ -6,6 +6,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.westwood.commands.CinematicCommand;
 import fr.westwood.listeners.PlayerListener;
+import fr.westwood.listeners.WorldGuardListener;
+
 import org.bukkit.NamespacedKey;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -24,6 +26,7 @@ public class CinematicPlugin extends JavaPlugin {
         CINEMATIC_ITEM_KEY = new NamespacedKey(this, "cinematic_item");
 
         getServer().getPluginManager().registerEvents(new PlayerListener(), this);
+        getServer().getPluginManager().registerEvents(new WorldGuardListener(), this);
         getCommand("cinematic").setExecutor(new CinematicCommand());
 
         ensureCinematicsFile();

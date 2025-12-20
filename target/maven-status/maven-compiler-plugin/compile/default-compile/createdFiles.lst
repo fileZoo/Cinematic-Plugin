@@ -2,6 +2,7 @@ fr\westwood\cinematic\CinematicRegistry.class
 fr\westwood\commands\CinematicCommand.class
 fr\westwood\cinematic\Cinematic$1.class
 fr\westwood\utils\Utils.class
+fr\westwood\cinematic\ExplorationCinematics.class
 fr\westwood\ui\ItemsInteract.class
 fr\westwood\cinematic\IntroductionCinematics.class
 fr\westwood\utils\PlayerSnapshot.class
@@ -19,6 +20,7 @@ fr\westwood\listeners\PlayerListener$1.class
 fr\westwood\cinematic\KeyframeLocation.class
 fr\westwood\cinematic\IntroductionCinematics$IntroPick.class
 fr\westwood\listeners\PlayerListener.class
+fr\westwood\listeners\WorldGuardListener.class
 fr\westwood\CinematicPlugin.class
 fr\westwood\mode\ModeManager.class
 fr\westwood\mode\PlayerState.class
