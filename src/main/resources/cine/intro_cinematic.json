@@ -1,6 +1,6 @@
 {
     "keyframes": [
-            {
+        {
             "location": {
                 "world": "world",
                 "x": 100.5,
@@ -9,9 +9,10 @@
                 "yaw": 90.0,
                 "pitch": 0.0
             },
-            "duration": 100
-            },
-            {
+            "duration": 0,
+            "ease": "linear"
+        },
+        {
             "location": {
                 "world": "world",
                 "x": 150.5,
@@ -20,7 +21,20 @@
                 "yaw": 180.0,
                 "pitch": -10.0
             },
-            "duration": 150
+            "duration": 150,
+            "ease": "easeOut"
+        },
+        {
+            "location": {
+                "world": "world",
+                "x": 200.5,
+                "y": 75.0,
+                "z": -300.5,
+                "yaw": 270.0,
+                "pitch": 5.0
+            },
+            "duration": 150,
+            "ease": "hold"
         }
     ]
 }

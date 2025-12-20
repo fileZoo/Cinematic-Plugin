@@ -2,8 +2,8 @@ package fr.westwood.utils;
 
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
-import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
+import org.bukkit.GameMode;
 import org.bukkit.inventory.ItemStack;
 
 public class PlayerSnapshot {
@@ -30,7 +30,6 @@ public class PlayerSnapshot {
     }
 
     public void restore(Player p) {
-        // tp avant ou après selon ton besoin
         p.teleport(location);
 
         p.getInventory().setContents(contents);
@@ -40,7 +39,6 @@ public class PlayerSnapshot {
         p.setExp(exp);
         p.setLevel(level);
 
-        // santé: fais gaffe au max health
         double max = p.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue();
         p.setHealth(Math.min(health, max));
 
