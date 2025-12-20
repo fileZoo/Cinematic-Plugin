@@ -1,11 +1,11 @@
 package fr.westwood.listeners;
 
 import fr.westwood.CinematicPlugin;
+import fr.westwood.cinematic.IntroductionCinematics;
 import fr.westwood.mode.ModeManager;
+import fr.westwood.mode.ModeService;
 import fr.westwood.ui.ItemsInteract;
 import org.bukkit.Material;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
 import org.bukkit.event.entity.EntityPickupItemEvent;
@@ -14,6 +14,7 @@ import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.scheduler.BukkitRunnable;
 
 public class PlayerListener implements Listener {
 
@@ -33,23 +34,21 @@ public class PlayerListener implements Listener {
         }
 
         // EDIT only
-        if (!ModeManager.isEdit(player)) return;
+        if (!ModeManager.isEdit(player))
+            return;
 
         event.setCancelled(true);
 
-        if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
-
         ItemStack item = player.getInventory().getItemInMainHand();
-        if (item == null || item.getType() == Material.AIR) return;
-
         ItemMeta meta = item.getItemMeta();
-        if (meta == null) return;
+        if (item == null || item.getType() == Material.AIR || meta == null)
+            return;
 
         String tag = meta.getPersistentDataContainer().get(
                 CinematicPlugin.CINEMATIC_ITEM_KEY,
-                PersistentDataType.STRING
-        );
-        if (tag == null) return;
+                PersistentDataType.STRING);
+        if (tag == null)
+            return;
 
         int slot = player.getInventory().getHeldItemSlot();
         boolean ok = (slot == 0 && tag.equals("camera")) ||
@@ -58,7 +57,8 @@ public class PlayerListener implements Listener {
                 (slot == 6 && tag.equals("play")) ||
                 (slot == 8 && tag.equals("exit"));
 
-        if (!ok) return;
+        if (!ok)
+            return;
 
         switch (tag) {
             case "camera" -> ItemsInteract.cameraAction(player);
@@ -70,15 +70,28 @@ public class PlayerListener implements Listener {
     }
 
     @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        var p = event.getPlayer();
+
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                IntroductionCinematics.tryPlayIntroOnJoin(p);
+            }
+        }.runTaskLater(CinematicPlugin.instance, 1L);
+    }
+
+    @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        // on clean l’état
+        ModeService.forceRestoreOnQuit(event.getPlayer());
         ModeManager.clear(event.getPlayer());
     }
 
     // EDIT: lock inventaire
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
-        if (!(event.getWhoClicked() instanceof Player p)) return;
+        if (!(event.getWhoClicked() instanceof Player p))
+            return;
 
         if (ModeManager.isPlayback(p)) {
             event.setCancelled(true);
@@ -86,7 +99,8 @@ public class PlayerListener implements Listener {
             return;
         }
 
-        if (!ModeManager.isEdit(p)) return;
+        if (!ModeManager.isEdit(p))
+            return;
 
         if (event.getView().getTitle().equals("§6Liste des Cinématiques")) {
             event.setCancelled(true);
@@ -101,8 +115,10 @@ public class PlayerListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInventoryDrag(InventoryDragEvent event) {
-        if (!(event.getWhoClicked() instanceof Player p)) return;
-        if (!ModeManager.isEdit(p) && !ModeManager.isPlayback(p)) return;
+        if (!(event.getWhoClicked() instanceof Player p))
+            return;
+        if (!ModeManager.isEdit(p) && !ModeManager.isPlayback(p))
+            return;
 
         event.setCancelled(true);
         clearCursor(p);
@@ -111,21 +127,33 @@ public class PlayerListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
         Player p = event.getPlayer();
-        if (!ModeManager.isEdit(p) && !ModeManager.isPlayback(p)) return;
+        if (!ModeManager.isEdit(p) && !ModeManager.isPlayback(p))
+            return;
         event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent event) {
-        if (!(event.getEntity() instanceof Player p)) return;
-        if (!ModeManager.isEdit(p) && !ModeManager.isPlayback(p)) return;
+        if (!(event.getEntity() instanceof Player p))
+            return;
+        if (!ModeManager.isEdit(p) && !ModeManager.isPlayback(p))
+            return;
         event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onSwap(PlayerSwapHandItemsEvent event) {
         Player p = event.getPlayer();
-        if (!ModeManager.isEdit(p) && !ModeManager.isPlayback(p)) return;
+        if (!ModeManager.isEdit(p) && !ModeManager.isPlayback(p))
+            return;
+        event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onSneak(PlayerToggleSneakEvent event) {
+        Player p = event.getPlayer();
+        if (!ModeManager.isPlayback(p))
+            return;
         event.setCancelled(true);
     }
 }

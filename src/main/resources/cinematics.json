@@ -1,7 +1,7 @@
 {
     "cinematics": [
         {
-            "name": "Intro Cinematic",
+            "name": "intro",
             "category": "introduction",
             "description": "A cinematic introduction to the server.",
             "path": "./cine/intro_cinematic.json",

@@ -41,7 +41,8 @@ public class Cinematic {
     }
 
     public boolean isValid() {
-        return keyframes != null && !keyframes.isEmpty() && keyframes.get(0) != null && keyframes.get(0).getLocation() != null;
+        return keyframes != null && !keyframes.isEmpty() && keyframes.get(0) != null
+                && keyframes.get(0).getLocation() != null;
     }
 
     public static Cinematic loadFromFile(File file) {
@@ -54,50 +55,76 @@ public class Cinematic {
     }
 
     public boolean play(Player player) {
-        if (player == null || !isValid()) return false;
+        if (player == null || !isValid())
+            return false;
         return startForOnePlayer(player);
     }
 
     public static void stop(Player p) {
-        if (p == null) return;
+        if (p == null)
+            return;
 
         Playback pb = PLAYING.remove(p.getUniqueId());
-        if (pb == null) return;
+        if (pb == null)
+            return;
 
-        try { p.setSpectatorTarget(null); } catch (Exception ignored) {}
+        try {
+            p.setSpectatorTarget(null);
+        } catch (Exception ignored) {
+        }
 
-        if (pb.task != null) pb.task.cancel();
+        if (pb.task != null)
+            pb.task.cancel();
 
         Entity e = Bukkit.getEntity(pb.cameraId);
-        if (e != null) e.remove();
+        if (e != null)
+            e.remove();
     }
 
     private boolean startForOnePlayer(Player p) {
         stop(p);
 
         Location start = toLoc(keyframes.get(0).getLocation());
-        if (start == null) return false;
+        if (start == null)
+            return false;
 
         ArmorStand cam = spawnCamera(start);
 
-        try {
-            p.setGameMode(GameMode.SPECTATOR);
-            p.teleport(start);
-            p.setSpectatorTarget(cam);
-        } catch (Exception e) {
-            cam.remove();
-            return false;
-        }
+        // On met spectateur + tp tout de suite
+        p.setGameMode(GameMode.SPECTATOR);
+        p.teleport(start);
 
-        if (keyframes.size() == 1) {
-            finish(p, cam);
-            return true;
-        }
+        // On démarre vraiment au tick suivant (beaucoup plus stable)
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (!p.isOnline() || !cam.isValid() || cam.isDead()) {
+                    if (cam.isValid())
+                        cam.remove();
+                    return;
+                }
 
-        BukkitTask task = new PlaybackTask(this, p, cam)
-                .runTaskTimer(CinematicPlugin.instance, 0L, TICK_PERIOD);
+                try {
+                    p.setSpectatorTarget(cam);
+                } catch (Exception ex) {
+                    // IMPORTANT : rollback propre
+                    cam.remove();
+                    ModeService.finishPlayback(p);
+                    return;
+                }
 
-        PLAYING.put(p.getUniqueId(), new Playback(cam.getUniqueId(), task));
+                if (keyframes.size() == 1) {
+                    finish(p, cam);
+                    return;
+                }
+
+                BukkitTask task = new PlaybackTask(Cinematic.this, p, cam)
+                        .runTaskTimer(CinematicPlugin.instance, 0L, TICK_PERIOD);
+
+                PLAYING.put(p.getUniqueId(), new Playback(cam.getUniqueId(), task));
+            }
+        }.runTask(CinematicPlugin.instance);
+
         return true;
     }
 
@@ -140,7 +167,8 @@ public class Cinematic {
             String ease = (b.getEase() == null ? "linear" : b.getEase());
             int d = Math.max(0, b.getDuration());
 
-            if (t == 0) dEff = computeEffectiveDurationTicks(la, lb, d);
+            if (t == 0)
+                dEff = computeEffectiveDurationTicks(la, lb, d);
 
             if (dEff == 0) {
                 teleportCameraAndPlayer(lb);
@@ -151,8 +179,10 @@ public class Cinematic {
             double u = Math.min(1.0, (double) t / (double) dEff);
 
             if (ease.equalsIgnoreCase("hold")) {
-                if (t >= dEff) teleportCameraAndPlayer(lb);
-                else cam.teleport(la);
+                if (t >= dEff)
+                    teleportCameraAndPlayer(lb);
+                else
+                    cam.teleport(la);
             } else {
                 double eased = applyEase(u, ease);
                 Location cur = lerpLocation(la, lb, eased);
@@ -185,21 +215,29 @@ public class Cinematic {
 
         private static void cleanupOffline(UUID playerId, ArmorStand cam) {
             Playback pb = PLAYING.remove(playerId);
-            if (pb != null && pb.task != null) pb.task.cancel();
-            if (cam != null && cam.isValid()) cam.remove();
+            if (pb != null && pb.task != null)
+                pb.task.cancel();
+            if (cam != null && cam.isValid())
+                cam.remove();
         }
     }
 
     private static void finish(Player p, ArmorStand cam) {
-        if (p == null) return;
+        if (p == null)
+            return;
 
         UUID id = p.getUniqueId();
 
-        try { p.setSpectatorTarget(null); } catch (Exception ignored) {}
-        if (cam != null && cam.isValid()) cam.remove();
+        try {
+            p.setSpectatorTarget(null);
+        } catch (Exception ignored) {
+        }
+        if (cam != null && cam.isValid())
+            cam.remove();
 
         Playback pb = PLAYING.remove(id);
-        if (pb != null && pb.task != null) pb.task.cancel();
+        if (pb != null && pb.task != null)
+            pb.task.cancel();
 
         // retour au bon mode via ModeService
         ModeService.finishPlayback(p);
@@ -224,9 +262,11 @@ public class Cinematic {
     }
 
     private static Location toLoc(KeyframeLocation kf) {
-        if (kf == null) return null;
+        if (kf == null)
+            return null;
         World w = Bukkit.getWorld(kf.getWorld());
-        if (w == null) return null;
+        if (w == null)
+            return null;
 
         Location loc = new Location(w, kf.getX(), kf.getY(), kf.getZ());
         loc.setYaw(kf.getYaw());
@@ -244,7 +284,8 @@ public class Cinematic {
                 yield 1 - (t * t);
             }
             case "easeInOut" -> {
-                if (u < 0.5) yield 2 * u * u;
+                if (u < 0.5)
+                    yield 2 * u * u;
                 double t = (-2 * u + 2);
                 yield 1 - (t * t) / 2.0;
             }
@@ -272,8 +313,10 @@ public class Cinematic {
 
     private static float wrapDegrees(float deg) {
         deg %= 360.0f;
-        if (deg >= 180.0f) deg -= 360.0f;
-        if (deg < -180.0f) deg += 360.0f;
+        if (deg >= 180.0f)
+            deg -= 360.0f;
+        if (deg < -180.0f)
+            deg += 360.0f;
         return deg;
     }
 }

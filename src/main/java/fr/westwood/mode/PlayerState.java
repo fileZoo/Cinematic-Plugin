@@ -5,15 +5,12 @@ import fr.westwood.utils.PlayerSnapshot;
 public class PlayerState {
 
     private PlayerMode mode = PlayerMode.NORMAL;
-
-    // Sauvegarde si on est entré en EDIT depuis NORMAL
     private PlayerSnapshot snapshot;
-
-    // Sélection cinématique (index dans cinematics.json)
     private Integer selectedCinematicIndex;
-
-    // Pour savoir où revenir après PLAYBACK
     private PlayerMode returnModeAfterPlayback = PlayerMode.NORMAL;
+
+    // ✅ utilisé uniquement quand on veut "track" une lecture naturelle
+    private Runnable onPlaybackFinish;
 
     public PlayerMode getMode() {
         return mode;
@@ -45,5 +42,13 @@ public class PlayerState {
 
     public void setReturnModeAfterPlayback(PlayerMode returnModeAfterPlayback) {
         this.returnModeAfterPlayback = returnModeAfterPlayback;
+    }
+
+    public Runnable getOnPlaybackFinish() {
+        return onPlaybackFinish;
+    }
+
+    public void setOnPlaybackFinish(Runnable onPlaybackFinish) {
+        this.onPlaybackFinish = onPlaybackFinish;
     }
 }
